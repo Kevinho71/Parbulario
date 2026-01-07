@@ -1,8 +1,15 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { ArrowLeft, UserCheck, Plus, Search, Eye, Edit2, X } from 'lucide-react';
-import { Usuario, Screen } from '../App';
+import { ArrowLeft, UserCheck, Plus, Search, Eye, Edit2, Trash2, Mail, Phone } from 'lucide-react';
+import type { Usuario, Screen } from '../App';
 import { AppHeader } from './AppHeader';
+import { Button } from './ui/button';
+import { Input } from './ui/input';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
+import { Label } from './ui/label';
+import { Badge } from './ui/badge';
+import { toast } from 'sonner';
 
 interface ProfesoresScreenProps {
   user: Usuario;
@@ -13,7 +20,9 @@ interface ProfesoresScreenProps {
 interface Profesor {
   id: number;
   nombre: string;
+  email: string;
   celular: string;
+  especialidad: string;
   salas: string[];
   activo: boolean;
 }
@@ -26,229 +35,225 @@ export function ProfesoresScreen({ user, onNavigate, onLogout }: ProfesoresScree
     {
       id: 1,
       nombre: 'Carlos Ruiz García',
+      email: 'carlos.ruiz@creactiva.edu',
       celular: '+591 71234567',
+      especialidad: 'Educación Inicial',
       salas: ['Preescolar', 'Sala 3 años'],
       activo: true
     },
     {
       id: 2,
       nombre: 'Ana María López',
+      email: 'ana.lopez@creactiva.edu',
       celular: '+591 72345678',
+      especialidad: 'Pedagogía Infantil',
       salas: ['Sala 4 años'],
       activo: true
     },
     {
       id: 3,
       nombre: 'Roberto Fernández',
+      email: 'roberto.fernandez@creactiva.edu',
       celular: '+591 73456789',
+      especialidad: 'Psicopedagogía',
       salas: ['Sala 5 años', 'Preescolar'],
+      activo: true
+    },
+    {
+      id: 4,
+      nombre: 'María Elena Sánchez',
+      email: 'maria.sanchez@creactiva.edu',
+      celular: '+591 74567890',
+      especialidad: 'Educación Musical',
+      salas: ['Sala 3 años', 'Sala 4 años'],
       activo: true
     }
   ];
 
   const filteredProfesores = profesores.filter(p =>
-    p.nombre.toLowerCase().includes(searchTerm.toLowerCase())
+    p.nombre.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    p.email.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
+  const handleSave = () => {
+    toast.success('Profesor guardado', {
+      description: 'El profesor se ha registrado correctamente'
+    });
+    setShowModal(false);
+  };
+
   return (
-    <div className="min-h-screen bg-[#FAFAFA]">
+    <div className="min-h-screen bg-background">
       <AppHeader user={user} onLogout={onLogout} />
 
-      <div className="max-w-7xl mx-auto px-6 py-8">
-        <div className="mb-6">
-          <button
-            onClick={() => onNavigate('dashboard')}
-            className="flex items-center text-gray-600 hover:text-[#2D3E82] mb-4 transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Dashboard
-          </button>
-          
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3">
-              <UserCheck className="w-8 h-8" style={{ color: '#2D3E82' }} />
-              <h1 className="text-3xl" style={{ fontWeight: 900 }}>
-                Gestión de Profesores
-              </h1>
-            </div>
-            
-            <motion.button
-              onClick={() => setShowModal(true)}
-              className="flex items-center space-x-2 px-6 py-3 bg-gradient-to-r from-[#2D3E82] to-[#1e40af] text-white rounded-xl font-semibold shadow-lg"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
+      <div className="max-w-7xl mx-auto px-6 py-8 space-y-6">
+        {/* Header */}
+        <div className="flex items-center justify-between flex-wrap gap-4">
+          <div className="space-y-1">
+            <Button
+              variant="ghost"
+              onClick={() => onNavigate('dashboard')}
+              className="mb-2"
             >
-              <Plus className="w-5 h-5" />
-              <span>Nuevo Profesor</span>
-            </motion.button>
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Dashboard
+            </Button>
+            <div className="flex items-center gap-3">
+              <UserCheck className="w-8 h-8 text-primary" />
+              <div>
+                <h1 className="text-3xl font-bold">Gestión de Profesores</h1>
+                <p className="text-sm text-muted-foreground">
+                  {filteredProfesores.length} profesores registrados
+                </p>
+              </div>
+            </div>
           </div>
+
+          <Dialog open={showModal} onOpenChange={setShowModal}>
+            <DialogTrigger asChild>
+              <Button size="lg" className="gap-2">
+                <Plus className="w-5 h-5" />
+                Nuevo Profesor
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-2xl">
+              <DialogHeader>
+                <DialogTitle>Registrar Nuevo Profesor</DialogTitle>
+                <DialogDescription>
+                  Completa la información del docente
+                </DialogDescription>
+              </DialogHeader>
+              <div className="grid gap-4 py-4">
+                <div className="space-y-2">
+                  <Label htmlFor="nombre">Nombre Completo *</Label>
+                  <Input id="nombre" placeholder="Juan Carlos Pérez" />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="email">Email *</Label>
+                    <Input id="email" type="email" placeholder="profesor@creactiva.edu" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="celular">Celular *</Label>
+                    <Input id="celular" placeholder="+591 71234567" />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="especialidad">Especialidad *</Label>
+                  <Input id="especialidad" placeholder="Educación Inicial" />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="salas">Salas Asignadas</Label>
+                  <Input id="salas" placeholder="Separar por comas" />
+                </div>
+              </div>
+              <div className="flex justify-end gap-2">
+                <Button variant="outline" onClick={() => setShowModal(false)}>
+                  Cancelar
+                </Button>
+                <Button onClick={handleSave}>
+                  Guardar Profesor
+                </Button>
+              </div>
+            </DialogContent>
+          </Dialog>
         </div>
 
         {/* Filtros */}
-        <motion.div
-          className="bg-white rounded-2xl p-6 shadow-sm mb-6"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-        >
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-            <input
-              type="text"
-              placeholder="Buscar por nombre..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-3 border-2 border-gray-200 rounded-xl focus:border-[#2D3E82] transition-colors"
-            />
-          </div>
-        </motion.div>
+        <Card>
+          <CardContent className="pt-6">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <Input
+                placeholder="Buscar por nombre o email..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-9"
+              />
+            </div>
+          </CardContent>
+        </Card>
 
-        {/* Grid de Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {filteredProfesores.map((profesor, index) => (
-            <motion.div
-              key={profesor.id}
-              className="bg-white rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all border-2 border-transparent hover:border-[#2D3E82]"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.05 }}
-              whileHover={{ scale: 1.02 }}
-            >
-              <div className="flex justify-center mb-4">
-                <div className="w-20 h-20 bg-gradient-to-br from-[#2D3E82] to-[#1e40af] rounded-full flex items-center justify-center text-white text-2xl shadow-lg">
-                  👨‍🏫
-                </div>
-              </div>
-
-              <div className="text-center mb-4">
-                <h3 className="font-bold text-lg text-gray-900">
-                  Prof. {profesor.nombre}
-                </h3>
-              </div>
-
-              <div className="space-y-2 text-sm mb-4">
-                <div className="flex items-center justify-center text-gray-600">
-                  <span className="mr-2">📞</span>
-                  <span>{profesor.celular}</span>
-                </div>
-                
-                <div className="mt-3">
-                  <p className="text-xs text-gray-500 mb-2 text-center">🏫 Salas asignadas:</p>
-                  {profesor.salas.map((sala, i) => (
-                    <div key={i} className="text-sm text-gray-700 text-center">
-                      • {sala}
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="flex justify-center mb-4">
-                {profesor.activo ? (
-                  <span className="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">
-                    📊 Activo
-                  </span>
+        {/* Tabla de Profesores */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Lista de Profesores</CardTitle>
+            <CardDescription>
+              Gestiona el personal docente del centro educativo
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Nombre</TableHead>
+                  <TableHead>Contacto</TableHead>
+                  <TableHead>Especialidad</TableHead>
+                  <TableHead>Salas</TableHead>
+                  <TableHead>Estado</TableHead>
+                  <TableHead className="text-right">Acciones</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredProfesores.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
+                      No se encontraron profesores
+                    </TableCell>
+                  </TableRow>
                 ) : (
-                  <span className="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-xs font-medium">
-                    ⭕ Inactivo
-                  </span>
+                  filteredProfesores.map((profesor) => (
+                    <TableRow key={profesor.id}>
+                      <TableCell className="font-medium">{profesor.nombre}</TableCell>
+                      <TableCell>
+                        <div className="space-y-1 text-sm">
+                          <div className="flex items-center gap-2">
+                            <Mail className="w-3 h-3 text-muted-foreground" />
+                            <span>{profesor.email}</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Phone className="w-3 h-3 text-muted-foreground" />
+                            <span>{profesor.celular}</span>
+                          </div>
+                        </div>
+                      </TableCell>
+                      <TableCell>{profesor.especialidad}</TableCell>
+                      <TableCell>
+                        <div className="flex flex-wrap gap-1">
+                          {profesor.salas.map((sala, idx) => (
+                            <Badge key={idx} variant="outline" className="text-xs">
+                              {sala}
+                            </Badge>
+                          ))}
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant={profesor.activo ? 'default' : 'secondary'}>
+                          {profesor.activo ? 'Activo' : 'Inactivo'}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <div className="flex justify-end gap-1">
+                          <Button variant="ghost" size="icon" title="Ver detalles">
+                            <Eye className="w-4 h-4" />
+                          </Button>
+                          <Button variant="ghost" size="icon" title="Editar">
+                            <Edit2 className="w-4 h-4" />
+                          </Button>
+                          <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" title="Eliminar">
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))
                 )}
-              </div>
-
-              <div className="flex space-x-2">
-                <button className="flex-1 flex items-center justify-center space-x-2 px-4 py-2 border-2 border-gray-200 text-gray-700 rounded-xl hover:bg-gray-50 transition-colors">
-                  <Eye className="w-4 h-4" />
-                  <span className="text-sm font-medium">Ver</span>
-                </button>
-                <button className="flex-1 flex items-center justify-center space-x-2 px-4 py-2 bg-[#2D3E82] text-white rounded-xl hover:bg-[#1e40af] transition-colors">
-                  <Edit2 className="w-4 h-4" />
-                  <span className="text-sm font-medium">Editar</span>
-                </button>
-              </div>
-            </motion.div>
-          ))}
-        </div>
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
       </div>
-
-      {/* Modal */}
-      <AnimatePresence>
-        {showModal && (
-          <motion.div
-            className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50 p-4"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setShowModal(false)}
-          >
-            <motion.div
-              className="bg-white rounded-3xl p-8 max-w-2xl w-full max-h-[90vh] overflow-y-auto"
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-2xl font-bold text-gray-900">👨‍🏫 Registro de Nuevo Profesor</h2>
-                <button onClick={() => setShowModal(false)} className="p-2 hover:bg-gray-100 rounded-lg">
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              <form className="space-y-5">
-                <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">
-                    Buscar persona existente o crear nueva
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="Escribir nombre..."
-                    className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-[#2D3E82]"
-                  />
-                </div>
-
-                <div className="bg-gray-50 p-4 rounded-xl">
-                  <p className="text-sm font-semibold mb-3">Si es nueva persona:</p>
-                  <div className="grid grid-cols-2 gap-3 mb-3">
-                    <input type="text" placeholder="Primer nombre" className="px-3 py-2 border-2 border-gray-200 rounded-lg" />
-                    <input type="text" placeholder="Segundo nombre" className="px-3 py-2 border-2 border-gray-200 rounded-lg" />
-                  </div>
-                  <div className="grid grid-cols-2 gap-3 mb-3">
-                    <input type="text" placeholder="Apellido paterno" className="px-3 py-2 border-2 border-gray-200 rounded-lg" />
-                    <input type="text" placeholder="Apellido materno" className="px-3 py-2 border-2 border-gray-200 rounded-lg" />
-                  </div>
-                  <input type="tel" placeholder="Celular" className="w-full px-3 py-2 border-2 border-gray-200 rounded-lg" />
-                </div>
-
-                <div className="border-2 border-gray-200 rounded-xl p-4">
-                  <p className="text-sm font-semibold mb-3">Asignar a salas (múltiple):</p>
-                  <div className="space-y-2">
-                    {['Preescolar (Mañana)', 'Sala 3 años (Tarde)', 'Sala 4 años (Mañana)', 'Sala 5 años (Tarde)'].map(sala => (
-                      <label key={sala} className="flex items-center space-x-2">
-                        <input type="checkbox" className="w-4 h-4" />
-                        <span className="text-sm">{sala}</span>
-                      </label>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="flex space-x-3 pt-4">
-                  <button
-                    type="button"
-                    onClick={() => setShowModal(false)}
-                    className="flex-1 px-6 py-3 border-2 border-gray-200 text-gray-700 rounded-xl font-semibold"
-                  >
-                    Cancelar
-                  </button>
-                  <button
-                    type="submit"
-                    className="flex-1 px-6 py-3 bg-gradient-to-r from-[#2D3E82] to-[#1e40af] text-white rounded-xl font-semibold"
-                  >
-                    💾 Guardar Profesor
-                  </button>
-                </div>
-              </form>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </div>
   );
 }
+

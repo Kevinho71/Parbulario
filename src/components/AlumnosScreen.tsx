@@ -1,8 +1,15 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { ArrowLeft, GraduationCap, Plus, Search, Eye, Edit2, X, Calendar, MapPin, Home, Phone } from 'lucide-react';
+import { ArrowLeft, GraduationCap, Plus, Search, Eye, Edit2, Trash2 } from 'lucide-react';
 import { Usuario, Screen } from '../App';
 import { AppHeader } from './AppHeader';
+import { Button } from './ui/button';
+import { Input } from './ui/input';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
+import { Label } from './ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
+import { Badge } from './ui/badge';
 
 interface AlumnosScreenProps {
   user: Usuario;
@@ -29,7 +36,6 @@ export function AlumnosScreen({ user, onNavigate, onLogout }: AlumnosScreenProps
   const [showModal, setShowModal] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterSala, setFilterSala] = useState('todas');
-  const [modalStep, setModalStep] = useState(1);
 
   // Datos mock
   const alumnos: Alumno[] = [
@@ -111,384 +117,211 @@ export function AlumnosScreen({ user, onNavigate, onLogout }: AlumnosScreenProps
   });
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA]">
+    <div className="min-h-screen bg-background">
       <AppHeader user={user} onLogout={onLogout} />
 
-      <div className="max-w-7xl mx-auto px-6 py-8">
-        {/* Breadcrumb y título */}
-        <div className="mb-6">
-          <button
-            onClick={() => onNavigate('dashboard')}
-            className="flex items-center text-gray-600 hover:text-[#2D3E82] mb-4 transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Dashboard
-          </button>
-          
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3">
-              <GraduationCap className="w-8 h-8" style={{ color: '#2D3E82' }} />
+      <div className="max-w-7xl mx-auto px-6 py-8 space-y-6">
+        {/* Header */}
+        <div className="flex items-center justify-between flex-wrap gap-4">
+          <div className="space-y-1">
+            <Button
+              variant="ghost"
+              onClick={() => onNavigate('dashboard')}
+              className="mb-2"
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Dashboard
+            </Button>
+            <div className="flex items-center gap-3">
+              <GraduationCap className="w-8 h-8 text-primary" />
               <div>
-                <h1 className="text-3xl" style={{ fontWeight: 900, color: '#111827' }}>
-                  Gestión de Alumnos
-                </h1>
-                <p className="text-gray-500 text-sm">({filteredAlumnos.length} alumnos)</p>
+                <h1 className="text-3xl font-bold">Gestión de Alumnos</h1>
+                <p className="text-sm text-muted-foreground">
+                  {filteredAlumnos.length} alumnos registrados
+                </p>
               </div>
             </div>
-            
-            <motion.button
-              onClick={() => {
-                setShowModal(true);
-                setModalStep(1);
-              }}
-              className="flex items-center space-x-2 px-6 py-3 bg-gradient-to-r from-[#2D3E82] to-[#1e40af] text-white rounded-xl font-semibold shadow-lg"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-            >
-              <Plus className="w-5 h-5" />
-              <span>Nuevo Alumno</span>
-            </motion.button>
           </div>
+
+          <Dialog open={showModal} onOpenChange={setShowModal}>
+            <DialogTrigger asChild>
+              <Button size="lg" className="gap-2">
+                <Plus className="w-5 h-5" />
+                Nuevo Alumno
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle>Registrar Nuevo Alumno</DialogTitle>
+                <DialogDescription>
+                  Completa la información del estudiante
+                </DialogDescription>
+              </DialogHeader>
+              <div className="grid gap-4 py-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="primerNombre">Primer Nombre *</Label>
+                    <Input id="primerNombre" placeholder="Juan" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="segundoNombre">Segundo Nombre</Label>
+                    <Input id="segundoNombre" placeholder="Carlos" />
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="apellidoPaterno">Apellido Paterno *</Label>
+                    <Input id="apellidoPaterno" placeholder="Pérez" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="apellidoMaterno">Apellido Materno *</Label>
+                    <Input id="apellidoMaterno" placeholder="García" />
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="fechaNacimiento">Fecha de Nacimiento *</Label>
+                    <Input id="fechaNacimiento" type="date" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="sala">Sala *</Label>
+                    <Select>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Seleccionar sala" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="preescolar">Preescolar</SelectItem>
+                        <SelectItem value="sala3">Sala 3 años</SelectItem>
+                        <SelectItem value="sala4">Sala 4 años</SelectItem>
+                        <SelectItem value="sala5">Sala 5 años</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="lugarNacimiento">Lugar de Nacimiento *</Label>
+                  <Input id="lugarNacimiento" placeholder="Cochabamba" />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="domicilio">Domicilio *</Label>
+                  <Input id="domicilio" placeholder="Av. América #123" />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="celular">Celular de Contacto *</Label>
+                  <Input id="celular" placeholder="+591 71234567" />
+                </div>
+              </div>
+              <div className="flex justify-end gap-2">
+                <Button variant="outline" onClick={() => setShowModal(false)}>
+                  Cancelar
+                </Button>
+                <Button onClick={() => setShowModal(false)}>
+                  Guardar Alumno
+                </Button>
+              </div>
+            </DialogContent>
+          </Dialog>
         </div>
 
         {/* Filtros */}
-        <motion.div
-          className="bg-white rounded-2xl p-6 shadow-sm mb-6"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-        >
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="md:col-span-2">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                <input
-                  type="text"
-                  placeholder="Buscar por nombre o código..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 border-2 border-gray-200 rounded-xl focus:border-[#2D3E82] transition-colors"
-                />
+        <Card>
+          <CardContent className="pt-6">
+            <div className="flex flex-col md:flex-row gap-4">
+              <div className="flex-1">
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <Input
+                    placeholder="Buscar por nombre o código..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="pl-9"
+                  />
+                </div>
               </div>
+              <Select value={filterSala} onValueChange={setFilterSala}>
+                <SelectTrigger className="w-full md:w-48">
+                  <SelectValue placeholder="Filtrar por sala" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="todas">Todas las salas</SelectItem>
+                  <SelectItem value="Preescolar">Preescolar</SelectItem>
+                  <SelectItem value="Sala 3 años">Sala 3 años</SelectItem>
+                  <SelectItem value="Sala 4 años">Sala 4 años</SelectItem>
+                  <SelectItem value="Sala 5 años">Sala 5 años</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
-            
-            <select
-              value={filterSala}
-              onChange={(e) => setFilterSala(e.target.value)}
-              className="px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-[#2D3E82] transition-colors"
-            >
-              <option value="todas">Todas las salas</option>
-              <option value="Preescolar">Preescolar</option>
-              <option value="Sala 3 años">Sala 3 años</option>
-              <option value="Sala 4 años">Sala 4 años</option>
-              <option value="Sala 5 años">Sala 5 años</option>
-            </select>
-          </div>
-        </motion.div>
+          </CardContent>
+        </Card>
 
-        {/* Grid de Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredAlumnos.map((alumno, index) => (
-            <motion.div
-              key={alumno.id}
-              className="bg-white rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all border-2 border-transparent hover:border-[#2D3E82]"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.05 }}
-              whileHover={{ scale: 1.02 }}
-            >
-              {/* Avatar */}
-              <div className="flex justify-center mb-4">
-                <div className="w-24 h-24 bg-gradient-to-br from-[#2D3E82] to-[#1e40af] rounded-full flex items-center justify-center text-white text-3xl shadow-lg">
-                  👦
-                </div>
-              </div>
-
-              {/* Nombre */}
-              <div className="text-center mb-4">
-                <h3 className="font-bold text-lg text-gray-900">
-                  {alumno.primerNombre} {alumno.segundoNombre}
-                </h3>
-                <p className="text-gray-700">
-                  {alumno.apellidoPaterno} {alumno.apellidoMaterno}
-                </p>
-              </div>
-
-              {/* Información */}
-              <div className="space-y-2 text-sm mb-4">
-                <div className="flex items-center text-gray-600">
-                  <span className="mr-2">📋</span>
-                  <span>{alumno.codigo}</span>
-                </div>
-                <div className="flex items-center text-gray-600">
-                  <Calendar className="w-4 h-4 mr-2" />
-                  <span>{new Date(alumno.fechaNacimiento).toLocaleDateString('es-ES')}</span>
-                </div>
-                <div className="flex items-center text-gray-600">
-                  <span className="mr-2">📅</span>
-                  <span>{calcularEdad(alumno.fechaNacimiento)}</span>
-                </div>
-                <div className="flex items-center text-gray-600">
-                  <MapPin className="w-4 h-4 mr-2" />
-                  <span className="truncate">{alumno.lugarNacimiento}</span>
-                </div>
-                <div className="flex items-center text-gray-600">
-                  <Home className="w-4 h-4 mr-2" />
-                  <span className="truncate">{alumno.domicilio}</span>
-                </div>
-              </div>
-
-              {/* Sala y Estado */}
-              <div className="mb-4">
-                <div className="flex items-center justify-center text-sm mb-2">
-                  <span className="mr-2">🏫</span>
-                  <span className="font-semibold text-[#2D3E82]">{alumno.sala}</span>
-                </div>
-                <div className="flex justify-center">
-                  {alumno.estado === 'activo' ? (
-                    <span className="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">
-                      📊 Activo
-                    </span>
-                  ) : (
-                    <span className="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-xs font-medium">
-                      ⭕ Inactivo
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              {/* Botones */}
-              <div className="flex space-x-2">
-                <button className="flex-1 flex items-center justify-center space-x-2 px-4 py-2 border-2 border-gray-200 text-gray-700 rounded-xl hover:bg-gray-50 transition-colors">
-                  <Eye className="w-4 h-4" />
-                  <span className="text-sm font-medium">Ver</span>
-                </button>
-                <button className="flex-1 flex items-center justify-center space-x-2 px-4 py-2 bg-[#2D3E82] text-white rounded-xl hover:bg-[#1e40af] transition-colors">
-                  <Edit2 className="w-4 h-4" />
-                  <span className="text-sm font-medium">Editar</span>
-                </button>
-              </div>
-            </motion.div>
-          ))}
-        </div>
-      </div>
-
-      {/* Modal: Nuevo Alumno */}
-      <AnimatePresence>
-        {showModal && (
-          <motion.div
-            className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50 p-4"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setShowModal(false)}
-          >
-            <motion.div
-              className="bg-white rounded-3xl p-8 max-w-3xl w-full max-h-[90vh] overflow-y-auto"
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-2xl font-bold text-gray-900">🎨 Registro de Nuevo Alumno</h2>
-                <button
-                  onClick={() => setShowModal(false)}
-                  className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              {modalStep === 1 && (
-                <form className="space-y-6">
-                  {/* Datos generales */}
-                  <div className="border-2 border-gray-200 rounded-xl p-6">
-                    <h3 className="font-bold text-lg mb-4 text-gray-900">📋 DATOS GENERALES DEL MENOR</h3>
-                    
-                    <div className="grid grid-cols-2 gap-4 mb-4">
-                      <div>
-                        <label className="block text-sm font-semibold text-gray-700 mb-2">
-                          Primer nombre *
-                        </label>
-                        <input
-                          type="text"
-                          placeholder="Emily"
-                          className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-[#2D3E82] transition-colors"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-semibold text-gray-700 mb-2">
-                          Segundo nombre
-                        </label>
-                        <input
-                          type="text"
-                          placeholder="Joselyn"
-                          className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-[#2D3E82] transition-colors"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-4 mb-4">
-                      <div>
-                        <label className="block text-sm font-semibold text-gray-700 mb-2">
-                          Apellido paterno *
-                        </label>
-                        <input
-                          type="text"
-                          placeholder="Mosqueira"
-                          className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-[#2D3E82] transition-colors"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-semibold text-gray-700 mb-2">
-                          Apellido materno *
-                        </label>
-                        <input
-                          type="text"
-                          placeholder="Loza"
-                          className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-[#2D3E82] transition-colors"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="mb-4">
-                      <label className="block text-sm font-semibold text-gray-700 mb-2">
-                        Código * (auto COD-2026-XXX)
-                      </label>
-                      <input
-                        type="text"
-                        placeholder="COD-2026-015"
-                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-[#2D3E82] transition-colors"
-                      />
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-4 mb-4">
-                      <div>
-                        <label className="block text-sm font-semibold text-gray-700 mb-2">
-                          Fecha nacimiento *
-                        </label>
-                        <input
-                          type="date"
-                          className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-[#2D3E82] transition-colors"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-semibold text-gray-700 mb-2">
-                          Edad actual
-                        </label>
-                        <div className="px-4 py-3 bg-gray-50 rounded-xl text-gray-600">
-                          9 años, 3 meses
+        {/* Tabla de Alumnos */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Lista de Alumnos</CardTitle>
+            <CardDescription>
+              Gestiona la información de los estudiantes inscritos
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Código</TableHead>
+                  <TableHead>Nombre Completo</TableHead>
+                  <TableHead>Edad</TableHead>
+                  <TableHead>Sala</TableHead>
+                  <TableHead>Contacto</TableHead>
+                  <TableHead>Estado</TableHead>
+                  <TableHead className="text-right">Acciones</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredAlumnos.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
+                      No se encontraron alumnos
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  filteredAlumnos.map((alumno) => (
+                    <TableRow key={alumno.id}>
+                      <TableCell className="font-mono text-sm">
+                        {alumno.codigo}
+                      </TableCell>
+                      <TableCell className="font-medium">
+                        {alumno.primerNombre} {alumno.segundoNombre} {alumno.apellidoPaterno} {alumno.apellidoMaterno}
+                      </TableCell>
+                      <TableCell className="text-sm">{calcularEdad(alumno.fechaNacimiento)}</TableCell>
+                      <TableCell>
+                        <Badge variant="outline">{alumno.sala}</Badge>
+                      </TableCell>
+                      <TableCell className="text-sm">{alumno.celular}</TableCell>
+                      <TableCell>
+                        <Badge variant={alumno.estado === 'activo' ? 'default' : 'secondary'}>
+                          {alumno.estado}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <div className="flex justify-end gap-1">
+                          <Button variant="ghost" size="icon" title="Ver detalles">
+                            <Eye className="w-4 h-4" />
+                          </Button>
+                          <Button variant="ghost" size="icon" title="Editar">
+                            <Edit2 className="w-4 h-4" />
+                          </Button>
+                          <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" title="Eliminar">
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
                         </div>
-                      </div>
-                    </div>
-
-                    <div className="mb-4">
-                      <label className="block text-sm font-semibold text-gray-700 mb-2">
-                        Lugar de nacimiento
-                      </label>
-                      <input
-                        type="text"
-                        placeholder="Cochabamba"
-                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-[#2D3E82] transition-colors"
-                      />
-                    </div>
-
-                    <div className="mb-4">
-                      <label className="block text-sm font-semibold text-gray-700 mb-2">
-                        Domicilio
-                      </label>
-                      <input
-                        type="text"
-                        placeholder="Av. América #123, Zona Norte"
-                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-[#2D3E82] transition-colors"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-semibold text-gray-700 mb-2">
-                        Celular (contacto)
-                      </label>
-                      <input
-                        type="tel"
-                        placeholder="+591 71234567"
-                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-[#2D3E82] transition-colors"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Datos de padres */}
-                  <div className="border-2 border-gray-200 rounded-xl p-6">
-                    <h3 className="font-bold text-lg mb-4 text-gray-900">👨‍👩‍👦 DATOS DE LOS PADRES/APODERADOS</h3>
-                    
-                    <div className="mb-4">
-                      <label className="block text-sm font-semibold text-gray-700 mb-2">
-                        PADRE:
-                      </label>
-                      <select className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-[#2D3E82] transition-colors">
-                        <option>Buscar persona existente o crear nueva ▼</option>
-                        <option>Juan Gabriel Mosqueira Carrillo</option>
-                      </select>
-                    </div>
-
-                    <div className="mb-4">
-                      <label className="block text-sm font-semibold text-gray-700 mb-2">
-                        MADRE:
-                      </label>
-                      <select className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-[#2D3E82] transition-colors">
-                        <option>Buscar persona existente o crear nueva ▼</option>
-                        <option>Wendy Paola Loza</option>
-                      </select>
-                    </div>
-
-                    <div className="mb-4">
-                      <label className="block text-sm font-semibold text-gray-700 mb-2">
-                        Apoderado principal:
-                      </label>
-                      <div className="flex space-x-4">
-                        <label className="flex items-center space-x-2">
-                          <input type="radio" name="apoderado" className="w-4 h-4" />
-                          <span>Padre</span>
-                        </label>
-                        <label className="flex items-center space-x-2">
-                          <input type="radio" name="apoderado" className="w-4 h-4" defaultChecked />
-                          <span>Madre</span>
-                        </label>
-                        <label className="flex items-center space-x-2">
-                          <input type="radio" name="apoderado" className="w-4 h-4" />
-                          <span>Otro</span>
-                        </label>
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      className="text-[#2D3E82] font-semibold hover:underline"
-                    >
-                      + Agregar otro apoderado
-                    </button>
-                  </div>
-
-                  <div className="flex space-x-3">
-                    <button
-                      type="button"
-                      onClick={() => setShowModal(false)}
-                      className="flex-1 px-6 py-3 border-2 border-gray-200 text-gray-700 rounded-xl font-semibold hover:bg-gray-50 transition-colors"
-                    >
-                      Cancelar
-                    </button>
-                    <button
-                      type="submit"
-                      className="flex-1 px-6 py-3 bg-gradient-to-r from-[#2D3E82] to-[#1e40af] text-white rounded-xl font-semibold hover:shadow-lg transition-all"
-                    >
-                      💾 Guardar Alumno
-                    </button>
-                  </div>
-                </form>
-              )}
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }

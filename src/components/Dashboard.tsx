@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'motion/react';
+import { motion } from 'framer-motion';
 import { 
   Users, 
   GraduationCap, 
@@ -15,8 +15,13 @@ import {
   ChevronDown,
   LogOut
 } from 'lucide-react';
-import { Usuario } from '../App';
-import { Screen } from '../App';
+import {type Usuario } from '../App';
+import { type Screen } from '../App';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
+import { Badge } from './ui/badge';
+import { Button } from './ui/button';
+import { Avatar, AvatarFallback } from './ui/avatar';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from './ui/dropdown-menu';
 
 interface DashboardProps {
   user: Usuario;
@@ -140,33 +145,43 @@ export function Dashboard({ user, onNavigate, onLogout }: DashboardProps) {
             </span>
           </div>
 
-          <div className="flex items-center space-x-6">
+          <div className="flex items-center space-x-4">
             {/* Notificaciones */}
-            <button className="relative p-2 hover:bg-gray-100 rounded-lg transition-colors">
-              <Bell className="w-5 h-5 text-gray-600" />
+            <Button variant="ghost" size="icon" className="relative">
+              <Bell className="w-5 h-5" />
               <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
-            </button>
+            </Button>
 
-            {/* Usuario */}
-            <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 bg-gradient-to-br from-[#2D3E82] to-[#8B5CF6] rounded-full flex items-center justify-center text-white font-semibold">
-                {user.nombre.split(' ').map(n => n[0]).join('')}
-              </div>
-              <div className="text-left">
-                <div className="text-sm font-semibold text-gray-900">{user.nombre}</div>
-                <div className="text-xs text-gray-500">{user.rol}</div>
-              </div>
-              <ChevronDown className="w-4 h-4 text-gray-400" />
-            </div>
-
-            {/* Logout */}
-            <button
-              onClick={onLogout}
-              className="p-2 hover:bg-red-50 rounded-lg transition-colors group"
-              title="Cerrar sesión"
-            >
-              <LogOut className="w-5 h-5 text-gray-600 group-hover:text-red-600" />
-            </button>
+            {/* Usuario con Dropdown */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="gap-2">
+                  <Avatar className="w-8 h-8">
+                    <AvatarFallback className="bg-gradient-to-br from-[#2D3E82] to-[#8B5CF6] text-white">
+                      {user.nombre.split(' ').map(n => n[0]).join('')}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="text-left hidden md:block">
+                    <div className="text-sm font-semibold">{user.nombre}</div>
+                    <div className="text-xs text-muted-foreground">{user.rol}</div>
+                  </div>
+                  <ChevronDown className="w-4 h-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuLabel>Mi Cuenta</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => onNavigate('configuracion')}>
+                  <Settings className="w-4 h-4 mr-2" />
+                  Configuración
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={onLogout} className="text-red-600">
+                  <LogOut className="w-4 h-4 mr-2" />
+                  Cerrar sesión
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
       </header>
@@ -193,55 +208,72 @@ export function Dashboard({ user, onNavigate, onLogout }: DashboardProps) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.2 }}
           >
-            <div className="bg-white bg-opacity-10 backdrop-blur-lg rounded-2xl p-6 border border-white border-opacity-20">
-              <div className="text-3xl font-bold">45</div>
-              <div className="text-sm opacity-80">Alumnos</div>
-            </div>
-            <div className="bg-white bg-opacity-10 backdrop-blur-lg rounded-2xl p-6 border border-white border-opacity-20">
-              <div className="text-3xl font-bold">8,350</div>
-              <div className="text-sm opacity-80">Ingresos (Bs.)</div>
-            </div>
-            <div className="bg-white bg-opacity-10 backdrop-blur-lg rounded-2xl p-6 border border-white border-opacity-20">
-              <div className="text-3xl font-bold">6,200</div>
-              <div className="text-sm opacity-80">Egresos (Bs.)</div>
-            </div>
-            <div className="bg-white bg-opacity-10 backdrop-blur-lg rounded-2xl p-6 border border-white border-opacity-20">
-              <div className="text-3xl font-bold">+2,150</div>
-              <div className="text-sm opacity-80">Saldo (Bs.)</div>
-            </div>
+            <Card className="bg-white/10 backdrop-blur-lg border-white/20 text-white">
+              <CardContent className="p-6">
+                <div className="text-3xl font-bold">45</div>
+                <div className="text-sm opacity-80">Alumnos</div>
+              </CardContent>
+            </Card>
+            <Card className="bg-white/10 backdrop-blur-lg border-white/20 text-white">
+              <CardContent className="p-6">
+                <div className="text-3xl font-bold">8,350</div>
+                <div className="text-sm opacity-80">Ingresos (Bs.)</div>
+              </CardContent>
+            </Card>
+            <Card className="bg-white/10 backdrop-blur-lg border-white/20 text-white">
+              <CardContent className="p-6">
+                <div className="text-3xl font-bold">6,200</div>
+                <div className="text-sm opacity-80">Egresos (Bs.)</div>
+              </CardContent>
+            </Card>
+            <Card className="bg-white/10 backdrop-blur-lg border-white/20 text-white">
+              <CardContent className="p-6">
+                <div className="text-3xl font-bold">+2,150</div>
+                <Badge variant="outline" className="bg-green-500/20 border-green-300 text-white mt-2">
+                  Saldo (Bs.)
+                </Badge>
+              </CardContent>
+            </Card>
           </motion.div>
         </div>
       </div>
 
       {/* Módulos Grid */}
       <div className="max-w-7xl mx-auto px-6 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {modules.map((module, index) => (
-            <motion.button
+            <motion.div
               key={module.id}
-              onClick={() => onNavigate(module.id)}
-              className="bg-white rounded-3xl p-8 shadow-sm hover:shadow-xl transition-all duration-300 border-2 border-transparent hover:border-current text-center group"
-              style={{ 
-                backgroundColor: module.bgColor,
-                color: module.color
-              }}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: index * 0.05 }}
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.98 }}
             >
-              <div className="flex flex-col items-center space-y-4">
-                <div className="group-hover:scale-110 transition-transform duration-300">
-                  {module.icon}
-                </div>
-                <div>
-                  <h3 className="font-bold text-lg mb-1">{module.title}</h3>
-                  <div className="text-2xl font-bold mb-1">{module.count}</div>
-                  <div className="text-sm opacity-60">{module.subtitle}</div>
-                </div>
-              </div>
-            </motion.button>
+              <Card 
+                className="cursor-pointer hover:shadow-xl transition-all duration-300 border-2 hover:border-current group"
+                style={{ 
+                  backgroundColor: module.bgColor,
+                  color: module.color
+                }}
+                onClick={() => onNavigate(module.id)}
+              >
+                <CardHeader className="text-center pb-4">
+                  <div className="flex justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
+                    {module.icon}
+                  </div>
+                  <CardTitle className="text-lg">{module.title}</CardTitle>
+                </CardHeader>
+                <CardContent className="text-center">
+                  <div className="text-3xl font-bold mb-2">{module.count}</div>
+                  {module.subtitle && (
+                    <Badge variant="outline" className="border-current/50">
+                      {module.subtitle}
+                    </Badge>
+                  )}
+                </CardContent>
+              </Card>
+            </motion.div>
           ))}
         </div>
       </div>

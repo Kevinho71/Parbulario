@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Toaster } from './components/ui/sonner';
 import { LoginScreen } from './components/LoginScreen';
 import { Dashboard } from './components/Dashboard';
 import { UsuariosScreen } from './components/UsuariosScreen';
@@ -31,6 +32,7 @@ export interface Usuario {
   id: number;
   username: string;
   nombre: string;
+  nombreCompleto: string;
   rol: string;
   avatar?: string;
 }
@@ -244,6 +246,7 @@ export default function App() {
           </motion.div>
         )}
       </AnimatePresence>
+      <Toaster position="top-right" richColors />
     </div>
   );
 }

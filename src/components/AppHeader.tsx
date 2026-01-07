@@ -1,6 +1,6 @@
 import React from 'react';
 import { Bell, ChevronDown, LogOut } from 'lucide-react';
-import { Usuario } from '../App';
+import {type Usuario } from '../App';
 
 interface AppHeaderProps {
   user: Usuario;

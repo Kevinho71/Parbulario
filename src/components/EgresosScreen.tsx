@@ -1,8 +1,16 @@
 import React, { useState } from 'react';
-import { motion } from 'motion/react';
 import { ArrowLeft, TrendingDown, Plus, ChevronDown, ChevronRight } from 'lucide-react';
-import { Usuario, Screen } from '../App';
+import type { Usuario, Screen } from '../App';
 import { AppHeader } from './AppHeader';
+import { Button } from './ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
+import { Label } from './ui/label';
+import { Input } from './ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
+import { Badge } from './ui/badge';
+import { toast } from 'sonner';
 
 interface EgresosScreenProps {
   user: Usuario;
@@ -23,7 +31,10 @@ interface Egreso {
 }
 
 export function EgresosScreen({ user, onNavigate, onLogout }: EgresosScreenProps) {
+  const [showModal, setShowModal] = useState(false);
   const [expandedCategories, setExpandedCategories] = useState<string[]>(['Infraestructura']);
+  const [filterGestion, setFilterGestion] = useState('2026');
+  const [filterMes, setFilterMes] = useState('marzo');
 
   const egresos: Egreso[] = [
     { id: 1, concepto: 'Reparación techo', categoria: 'Infraestructura', mes: 'Marzo', gestion: 2026, previsto: 500, real: 400, diferencia: -100, fecha: '2026-03-05' },
@@ -56,170 +67,249 @@ export function EgresosScreen({ user, onNavigate, onLogout }: EgresosScreenProps
   const totalDiferencia = egresos.reduce((sum, e) => sum + e.diferencia, 0);
   const porcentajeEjecutado = ((totalGastado / totalPrevisto) * 100).toFixed(1);
 
+  const handleSave = () => {
+    toast.success('Egreso registrado', {
+      description: 'El gasto se ha guardado correctamente'
+    });
+    setShowModal(false);
+  };
+
   return (
-    <div className="min-h-screen bg-[#FAFAFA]">
+    <div className="min-h-screen bg-background">
       <AppHeader user={user} onLogout={onLogout} />
 
-      <div className="max-w-7xl mx-auto px-6 py-8">
-        <div className="mb-6">
-          <button
-            onClick={() => onNavigate('dashboard')}
-            className="flex items-center text-gray-600 hover:text-[#F97316] mb-4 transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Dashboard
-          </button>
-          
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3">
-              <TrendingDown className="w-8 h-8" style={{ color: '#F97316' }} />
-              <h1 className="text-3xl" style={{ fontWeight: 900 }}>
-                Gestión de Egresos
-              </h1>
-            </div>
-            
-            <motion.button
-              className="flex items-center space-x-2 px-6 py-3 text-white rounded-xl font-semibold shadow-lg"
-              style={{ background: 'linear-gradient(135deg, #F97316 0%, #EA580C 100%)' }}
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
+      <div className="max-w-7xl mx-auto px-6 py-8 space-y-6">
+        {/* Header */}
+        <div className="flex items-center justify-between flex-wrap gap-4">
+          <div className="space-y-1">
+            <Button
+              variant="ghost"
+              onClick={() => onNavigate('dashboard')}
+              className="mb-2"
             >
-              <Plus className="w-5 h-5" />
-              <span>Nuevo Egreso</span>
-            </motion.button>
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Dashboard
+            </Button>
+            <div className="flex items-center gap-3">
+              <TrendingDown className="w-8 h-8 text-orange-500" />
+              <div>
+                <h1 className="text-3xl font-bold">Gestión de Egresos</h1>
+                <p className="text-sm text-muted-foreground">
+                  Control de gastos y pagos realizados
+                </p>
+              </div>
+            </div>
           </div>
+
+          <Dialog open={showModal} onOpenChange={setShowModal}>
+            <DialogTrigger asChild>
+              <Button size="lg" className="gap-2 bg-orange-600 hover:bg-orange-700">
+                <Plus className="w-5 h-5" />
+                Nuevo Egreso
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-2xl">
+              <DialogHeader>
+                <DialogTitle>Registrar Nuevo Egreso</DialogTitle>
+                <DialogDescription>
+                  Completa la información del gasto realizado
+                </DialogDescription>
+              </DialogHeader>
+              <div className="grid gap-4 py-4">
+                <div className="space-y-2">
+                  <Label htmlFor="concepto">Concepto *</Label>
+                  <Input id="concepto" placeholder="Descripción del gasto" />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="categoria">Categoría *</Label>
+                    <Select>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Seleccionar" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="infraestructura">Infraestructura</SelectItem>
+                        <SelectItem value="recursos-humanos">Recursos Humanos</SelectItem>
+                        <SelectItem value="materiales">Materiales</SelectItem>
+                        <SelectItem value="servicios">Servicios Básicos</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="monto">Monto (Bs) *</Label>
+                    <Input id="monto" type="number" placeholder="500" />
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="fecha">Fecha *</Label>
+                    <Input id="fecha" type="date" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="previsto">Presupuestado (Bs)</Label>
+                    <Input id="previsto" type="number" placeholder="600" />
+                  </div>
+                </div>
+              </div>
+              <div className="flex justify-end gap-2">
+                <Button variant="outline" onClick={() => setShowModal(false)}>
+                  Cancelar
+                </Button>
+                <Button onClick={handleSave} className="bg-orange-600 hover:bg-orange-700">
+                  Guardar Egreso
+                </Button>
+              </div>
+            </DialogContent>
+          </Dialog>
         </div>
 
         {/* Filtros */}
-        <motion.div
-          className="bg-white rounded-2xl p-6 shadow-sm mb-6"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-        >
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <select className="px-4 py-3 border-2 border-gray-200 rounded-xl">
-              <option>Gestión: 2026</option>
-            </select>
-            <select className="px-4 py-3 border-2 border-gray-200 rounded-xl">
-              <option>Mes: Marzo</option>
-            </select>
-            <select className="px-4 py-3 border-2 border-gray-200 rounded-xl">
-              <option>Categoría: Todas</option>
-            </select>
-          </div>
-        </motion.div>
+        <Card>
+          <CardContent className="pt-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <Select value={filterGestion} onValueChange={setFilterGestion}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="2026">Gestión: 2026</SelectItem>
+                  <SelectItem value="2025">Gestión: 2025</SelectItem>
+                </SelectContent>
+              </Select>
+              <Select value={filterMes} onValueChange={setFilterMes}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="marzo">Mes: Marzo</SelectItem>
+                  <SelectItem value="abril">Mes: Abril</SelectItem>
+                </SelectContent>
+              </Select>
+              <Select>
+                <SelectTrigger>
+                  <SelectValue placeholder="Categoría: Todas" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="todas">Todas</SelectItem>
+                  <SelectItem value="infraestructura">Infraestructura</SelectItem>
+                  <SelectItem value="recursos-humanos">Recursos Humanos</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </CardContent>
+        </Card>
 
         {/* Resumen */}
-        <motion.div
-          className="bg-gradient-to-r from-[#F97316] to-[#EA580C] text-white rounded-2xl p-6 mb-6"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-        >
-          <h2 className="text-xl font-bold mb-4">RESUMEN DEL MES - MARZO 2026</h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div>
-              <p className="text-sm opacity-80">💵 Total Previsto</p>
-              <p className="text-2xl font-bold">Bs. {totalPrevisto.toLocaleString()}</p>
+        <Card className="bg-gradient-to-r from-orange-500 to-red-600 text-white">
+          <CardHeader>
+            <CardTitle className="text-white">RESUMEN DEL MES - MARZO 2026</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div>
+                <p className="text-sm opacity-80">💵 Total Previsto</p>
+                <p className="text-2xl font-bold">Bs. {totalPrevisto.toLocaleString()}</p>
+              </div>
+              <div>
+                <p className="text-sm opacity-80">💸 Total Gastado</p>
+                <p className="text-2xl font-bold">Bs. {totalGastado.toLocaleString()}</p>
+              </div>
+              <div>
+                <p className="text-sm opacity-80">📊 Diferencia</p>
+                <p className="text-2xl font-bold">Bs. {totalDiferencia.toLocaleString()}</p>
+              </div>
+              <div>
+                <p className="text-sm opacity-80">% Ejecutado</p>
+                <p className="text-2xl font-bold">{porcentajeEjecutado}%</p>
+              </div>
             </div>
-            <div>
-              <p className="text-sm opacity-80">💸 Total Gastado</p>
-              <p className="text-2xl font-bold">Bs. {totalGastado.toLocaleString()}</p>
-            </div>
-            <div>
-              <p className="text-sm opacity-80">📊 Diferencia</p>
-              <p className="text-2xl font-bold">Bs. {totalDiferencia.toLocaleString()}</p>
-            </div>
-            <div>
-              <p className="text-sm opacity-80">% Ejecutado</p>
-              <p className="text-2xl font-bold">{porcentajeEjecutado}%</p>
-            </div>
-          </div>
-        </motion.div>
+          </CardContent>
+        </Card>
 
         {/* Tabla agrupada por categorías */}
-        <motion.div
-          className="bg-white rounded-2xl shadow-sm overflow-hidden"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-        >
-          <div className="overflow-x-auto">
-            {categorias.map((categoria, catIndex) => {
+        <Card>
+          <CardHeader>
+            <CardTitle>Egresos por Categoría</CardTitle>
+            <CardDescription>
+              Gastos organizados por categoría presupuestaria
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {categorias.map((categoria) => {
               const isExpanded = expandedCategories.includes(categoria);
               const totals = getCategoriaTotals(categoria);
-              
+              const categoryEgresos = egresos.filter(e => e.categoria === categoria);
+
               return (
-                <div key={categoria}>
+                <div key={categoria} className="border rounded-lg overflow-hidden">
+                  {/* Encabezado de categoría */}
                   <button
                     onClick={() => toggleCategory(categoria)}
-                    className="w-full px-6 py-4 bg-gradient-to-r from-orange-50 to-orange-100 hover:from-orange-100 hover:to-orange-200 flex items-center justify-between transition-colors"
+                    className="w-full px-4 py-3 bg-muted hover:bg-muted/80 transition-colors flex items-center justify-between"
                   >
-                    <div className="flex items-center space-x-3">
-                      {isExpanded ? <ChevronDown className="w-5 h-5" /> : <ChevronRight className="w-5 h-5" />}
-                      <span className="font-bold text-lg">🏢 {categoria.toUpperCase()}</span>
+                    <div className="flex items-center gap-2">
+                      {isExpanded ? (
+                        <ChevronDown className="w-4 h-4" />
+                      ) : (
+                        <ChevronRight className="w-4 h-4" />
+                      )}
+                      <span className="font-semibold">{categoria}</span>
+                      <Badge variant="outline">{categoryEgresos.length} egresos</Badge>
                     </div>
-                    <div className="flex space-x-8 text-sm">
-                      <span>Previsto: <strong>Bs. {totals.previsto}</strong></span>
-                      <span>Real: <strong>Bs. {totals.real}</strong></span>
-                      <span>Dif: <strong>Bs. {totals.diferencia}</strong></span>
+                    <div className="flex gap-6 text-sm">
+                      <div>
+                        <span className="text-muted-foreground">Previsto: </span>
+                        <span className="font-semibold">Bs. {totals.previsto.toLocaleString()}</span>
+                      </div>
+                      <div>
+                        <span className="text-muted-foreground">Real: </span>
+                        <span className="font-semibold">Bs. {totals.real.toLocaleString()}</span>
+                      </div>
+                      <div>
+                        <span className="text-muted-foreground">Diferencia: </span>
+                        <span className={`font-semibold ${totals.diferencia < 0 ? 'text-green-600' : 'text-red-600'}`}>
+                          Bs. {totals.diferencia.toLocaleString()}
+                        </span>
+                      </div>
                     </div>
                   </button>
 
+                  {/* Tabla de egresos */}
                   {isExpanded && (
-                    <table className="w-full">
-                      <thead className="bg-gray-50 border-b border-gray-200">
-                        <tr>
-                          <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700">Concepto</th>
-                          <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700">Mes</th>
-                          <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700">Gestión</th>
-                          <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700">Previsto</th>
-                          <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700">Real</th>
-                          <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700">Diferencia</th>
-                          <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700">Fecha Pago</th>
-                          <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700">Acciones</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-gray-100">
-                        {egresos
-                          .filter(e => e.categoria === categoria)
-                          .map((egreso, index) => (
-                            <motion.tr
-                              key={egreso.id}
-                              className="hover:bg-gray-50"
-                              initial={{ opacity: 0, x: -10 }}
-                              animate={{ opacity: 1, x: 0 }}
-                              transition={{ delay: index * 0.05 }}
-                            >
-                              <td className="px-6 py-3 text-sm text-gray-900">{egreso.concepto}</td>
-                              <td className="px-6 py-3 text-sm text-gray-700">{egreso.mes}</td>
-                              <td className="px-6 py-3 text-sm text-gray-700">{egreso.gestion}</td>
-                              <td className="px-6 py-3 text-sm font-medium">{egreso.previsto.toFixed(2)}</td>
-                              <td className="px-6 py-3 text-sm font-medium">{egreso.real.toFixed(2)}</td>
-                              <td className={`px-6 py-3 text-sm font-medium ${
-                                egreso.diferencia < 0 ? 'text-green-600' : 'text-red-600'
-                              }`}>
-                                {egreso.diferencia.toFixed(2)}
-                              </td>
-                              <td className="px-6 py-3 text-sm text-gray-600">
-                                {new Date(egreso.fecha).toLocaleDateString('es-ES')}
-                              </td>
-                              <td className="px-6 py-3">
-                                <button className="text-blue-600 hover:text-blue-800 text-sm font-medium">
-                                  Editar
-                                </button>
-                              </td>
-                            </motion.tr>
-                          ))}
-                      </tbody>
-                    </table>
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Concepto</TableHead>
+                          <TableHead>Mes</TableHead>
+                          <TableHead className="text-right">Previsto</TableHead>
+                          <TableHead className="text-right">Real</TableHead>
+                          <TableHead className="text-right">Diferencia</TableHead>
+                          <TableHead>Fecha</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {categoryEgresos.map((egreso) => (
+                          <TableRow key={egreso.id}>
+                            <TableCell className="font-medium">{egreso.concepto}</TableCell>
+                            <TableCell>{egreso.mes}</TableCell>
+                            <TableCell className="text-right">Bs. {egreso.previsto}</TableCell>
+                            <TableCell className="text-right font-semibold">Bs. {egreso.real}</TableCell>
+                            <TableCell className={`text-right ${egreso.diferencia < 0 ? 'text-green-600' : 'text-red-600'}`}>
+                              Bs. {egreso.diferencia}
+                            </TableCell>
+                            <TableCell className="text-sm text-muted-foreground">{egreso.fecha}</TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
                   )}
                 </div>
               );
             })}
-          </div>
-        </motion.div>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );
 }
+
