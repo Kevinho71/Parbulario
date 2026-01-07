@@ -1,17 +1,20 @@
 import React, { useState } from 'react';
-import { ArrowLeft, Users, Plus, Search, Eye, EyeOff, Edit2, Trash2, Shield } from 'lucide-react';
+import { Users, Eye, EyeOff, Shield } from 'lucide-react';
 import type { Usuario, Screen } from '../App';
 import { AppHeader } from './AppHeader';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
 import { Label } from './ui/label';
 import { Badge } from './ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Avatar, AvatarFallback } from './ui/avatar';
 import { toast } from 'sonner';
+import { ScreenHeader } from './shared/ScreenHeader';
+import { SearchFilter, type FilterOption } from './shared/SearchFilter';
+import { EntityDialog } from './shared/EntityDialog';
+import { ActionButtons } from './shared/ActionButtons';
 
 interface UsuariosScreenProps {
   user: Usuario;
@@ -98,126 +101,94 @@ export function UsuariosScreen({ user, onNavigate, onLogout }: UsuariosScreenPro
 
       <div className="max-w-7xl mx-auto px-6 py-8 space-y-6">
         {/* Header */}
-        <div className="flex items-center justify-between flex-wrap gap-4">
-          <div className="space-y-1">
-            <Button
-              variant="ghost"
-              onClick={() => onNavigate('dashboard')}
-              className="mb-2"
+        <ScreenHeader
+          icon={<Users className="w-8 h-8" />}
+          title="Gestión de Usuarios"
+          subtitle={`${filteredUsuarios.length} usuarios del sistema`}
+          onBack={() => onNavigate('dashboard')}
+          action={
+            <EntityDialog
+              open={showModal}
+              onOpenChange={setShowModal}
+              title="Registrar Nuevo Usuario"
+              description="Completa la información del usuario del sistema"
+              entityName="Usuario"
+              onSave={handleSave}
+              triggerLabel="Nuevo Usuario"
             >
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Dashboard
-            </Button>
-            <div className="flex items-center gap-3">
-              <Users className="w-8 h-8 text-primary" />
-              <div>
-                <h1 className="text-3xl font-bold">Gestión de Usuarios</h1>
-                <p className="text-sm text-muted-foreground">
-                  {filteredUsuarios.length} usuarios del sistema
-                </p>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="username">Usuario *</Label>
+                  <Input id="username" placeholder="jperez" />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="nombreCompleto">Nombre Completo *</Label>
+                  <Input id="nombreCompleto" placeholder="Juan Pérez" />
+                </div>
               </div>
-            </div>
-          </div>
-
-          <Dialog open={showModal} onOpenChange={setShowModal}>
-            <DialogTrigger asChild>
-              <Button size="lg" className="gap-2">
-                <Plus className="w-5 h-5" />
-                Nuevo Usuario
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-2xl">
-              <DialogHeader>
-                <DialogTitle>Registrar Nuevo Usuario</DialogTitle>
-                <DialogDescription>
-                  Completa la información del usuario del sistema
-                </DialogDescription>
-              </DialogHeader>
-              <div className="grid gap-4 py-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="username">Usuario *</Label>
-                    <Input id="username" placeholder="jperez" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="nombreCompleto">Nombre Completo *</Label>
-                    <Input id="nombreCompleto" placeholder="Juan Pérez" />
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="password">Contraseña *</Label>
+                  <div className="relative">
+                    <Input
+                      id="password"
+                      type={showPassword ? 'text' : 'password'}
+                      placeholder="••••••••"
+                    />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="absolute right-0 top-0"
+                      onClick={() => setShowPassword(!showPassword)}
+                    >
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </Button>
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="password">Contraseña *</Label>
-                    <div className="relative">
-                      <Input
-                        id="password"
-                        type={showPassword ? 'text' : 'password'}
-                        placeholder="••••••••"
-                      />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="absolute right-0 top-0"
-                        onClick={() => setShowPassword(!showPassword)}
-                      >
-                        {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                      </Button>
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="confirmPassword">Confirmar Contraseña *</Label>
-                    <div className="relative">
-                      <Input
-                        id="confirmPassword"
-                        type={showConfirmPassword ? 'text' : 'password'}
-                        placeholder="••••••••"
-                      />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="absolute right-0 top-0"
-                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                      >
-                        {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="celular">Celular</Label>
-                    <Input id="celular" placeholder="+591 71234567" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="roles">Roles *</Label>
-                    <Input id="roles" placeholder="Separar por comas" />
+                <div className="space-y-2">
+                  <Label htmlFor="confirmPassword">Confirmar Contraseña *</Label>
+                  <div className="relative">
+                    <Input
+                      id="confirmPassword"
+                      type={showConfirmPassword ? 'text' : 'password'}
+                      placeholder="••••••••"
+                    />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="absolute right-0 top-0"
+                      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    >
+                      {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </Button>
                   </div>
                 </div>
               </div>
-              <div className="flex justify-end gap-2">
-                <Button variant="outline" onClick={() => setShowModal(false)}>
-                  Cancelar
-                </Button>
-                <Button onClick={handleSave}>
-                  Guardar Usuario
-                </Button>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="celular">Celular</Label>
+                  <Input id="celular" placeholder="+591 71234567" />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="roles">Roles *</Label>
+                  <Input id="roles" placeholder="Separar por comas" />
+                </div>
               </div>
-            </DialogContent>
-          </Dialog>
-        </div>
+            </EntityDialog>
+          }
+        />
 
         {/* Filtros */}
         <Card>
           <CardContent className="pt-6">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="relative md:col-span-1">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <Input
+              <div className="md:col-span-1">
+                <SearchFilter
                   placeholder="Buscar usuario..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-9"
+                  searchValue={searchTerm}
+                  onSearchChange={setSearchTerm}
                 />
               </div>
               <Select value={filterRol} onValueChange={setFilterRol}>
@@ -306,14 +277,11 @@ export function UsuariosScreen({ user, onNavigate, onLogout }: UsuariosScreenPro
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right">
-                        <div className="flex justify-end gap-1">
-                          <Button variant="ghost" size="icon" title="Editar">
-                            <Edit2 className="w-4 h-4" />
-                          </Button>
-                          <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" title="Eliminar">
-                            <Trash2 className="w-4 h-4" />
-                          </Button>
-                        </div>
+                        <ActionButtons
+                          onEdit={() => {}}
+                          onDelete={() => {}}
+                          showView={false}
+                        />
                       </TableCell>
                     </TableRow>
                   ))

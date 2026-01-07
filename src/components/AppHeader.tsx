@@ -14,7 +14,7 @@ export function AppHeader({ user, onLogout }: AppHeaderProps) {
         <div className="flex items-center space-x-3">
           <span className="text-3xl">🎨</span>
           <span className="text-xl" style={{ fontWeight: 900, color: '#2D3E82' }}>
-            Creactiva
+            Creativa
           </span>
         </div>
 

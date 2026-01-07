@@ -1,16 +1,17 @@
 import React, { useState } from 'react';
-import { ArrowLeft, FileText, Plus, Eye, Edit2 } from 'lucide-react';
+import { FileText } from 'lucide-react';
 import type { Usuario, Screen } from '../App';
 import { AppHeader } from './AppHeader';
-import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
 import { Label } from './ui/label';
 import { Badge } from './ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 import { toast } from 'sonner';
+import { ScreenHeader } from './shared/ScreenHeader';
+import { EntityDialog } from './shared/EntityDialog';
+import { ActionButtons } from './shared/ActionButtons';
 
 interface InscripcionesScreenProps {
   user: Usuario;
@@ -51,43 +52,25 @@ export function InscripcionesScreen({ user, onNavigate, onLogout }: Inscripcione
       <AppHeader user={user} onLogout={onLogout} />
 
       <div className="max-w-7xl mx-auto px-6 py-8 space-y-6">
-        {/* Header */}
-        <div className="flex items-center justify-between flex-wrap gap-4">
-          <div className="space-y-1">
-            <Button
-              variant="ghost"
-              onClick={() => onNavigate('dashboard')}
-              className="mb-2"
+        <ScreenHeader
+          icon={<FileText className="w-8 h-8" />}
+          title="Gestión de Inscripciones"
+          subtitle={`${inscripciones.length} inscripciones registradas`}
+          iconColor="text-amber-500"
+          onBack={() => onNavigate('dashboard')}
+          action={
+            <EntityDialog
+              open={showModal}
+              onOpenChange={setShowModal}
+              title="Registrar Nueva Inscripción"
+              description="Completa el proceso de inscripción en 3 pasos"
+              entityName="Inscripción"
+              onSave={handleSave}
+              triggerLabel="Nueva Inscripción"
+              triggerClassName="bg-amber-500 hover:bg-amber-600"
+              maxWidth="max-w-3xl"
+              showTrigger={true}
             >
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Dashboard
-            </Button>
-            <div className="flex items-center gap-3">
-              <FileText className="w-8 h-8 text-amber-500" />
-              <div>
-                <h1 className="text-3xl font-bold">Gestión de Inscripciones</h1>
-                <p className="text-sm text-muted-foreground">
-                  {inscripciones.length} inscripciones registradas
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <Dialog open={showModal} onOpenChange={setShowModal}>
-            <DialogTrigger asChild>
-              <Button size="lg" className="gap-2 bg-amber-500 hover:bg-amber-600">
-                <Plus className="w-5 h-5" />
-                Nueva Inscripción
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-3xl">
-              <DialogHeader>
-                <DialogTitle>Registrar Nueva Inscripción</DialogTitle>
-                <DialogDescription>
-                  Completa el proceso de inscripción en 3 pasos
-                </DialogDescription>
-              </DialogHeader>
-              
               <Tabs value={modalStep} onValueChange={(v) => setModalStep(v as any)}>
                 <TabsList className="grid w-full grid-cols-3">
                   <TabsTrigger value="datos">1. Datos Alumno</TabsTrigger>
@@ -199,18 +182,9 @@ export function InscripcionesScreen({ user, onNavigate, onLogout }: Inscripcione
                   </div>
                 </TabsContent>
               </Tabs>
-
-              <div className="flex justify-end gap-2 pt-4 border-t">
-                <Button variant="outline" onClick={() => setShowModal(false)}>
-                  Cancelar
-                </Button>
-                <Button onClick={handleSave} className="bg-amber-500 hover:bg-amber-600">
-                  Guardar Inscripción
-                </Button>
-              </div>
-            </DialogContent>
-          </Dialog>
-        </div>
+            </EntityDialog>
+          }
+        />
 
         {/* Filtros */}
         <Card>
@@ -275,7 +249,7 @@ export function InscripcionesScreen({ user, onNavigate, onLogout }: Inscripcione
                           <div className="flex items-center gap-2 text-sm text-muted-foreground">
                             <span>{new Date(inscripcion.fecha).toLocaleDateString('es-ES')}</span>
                             {inscripcion.pagado ? (
-                              <Badge className="bg-green-500">✅ Pagado</Badge>
+                              <Badge variant="default">✅ Pagado</Badge>
                             ) : (
                               <Badge variant="secondary">⏳ Pendiente</Badge>
                             )}
@@ -296,14 +270,11 @@ export function InscripcionesScreen({ user, onNavigate, onLogout }: Inscripcione
                             </div>
                           </div>
                         </div>
-                        <div className="flex gap-1">
-                          <Button variant="ghost" size="icon" title="Ver detalles">
-                            <Eye className="w-4 h-4" />
-                          </Button>
-                          <Button variant="ghost" size="icon" title="Editar">
-                            <Edit2 className="w-4 h-4" />
-                          </Button>
-                        </div>
+                        <ActionButtons
+                          onView={() => console.log('Ver', inscripcion.id)}
+                          onEdit={() => console.log('Editar', inscripcion.id)}
+                          showDelete={false}
+                        />
                       </div>
                     </CardContent>
                   </Card>

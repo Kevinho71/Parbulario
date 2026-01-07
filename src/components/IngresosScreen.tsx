@@ -107,7 +107,7 @@ export function IngresosScreen({ user, onNavigate, onLogout }: IngresosScreenPro
   const getEstadoBadge = (estado: string) => {
     switch (estado) {
       case 'pagado':
-        return <Badge className="bg-green-500">{estado}</Badge>;
+        return <Badge variant="default">{estado}</Badge>;
       case 'pendiente':
         return <Badge variant="destructive">{estado}</Badge>;
       case 'parcial':
@@ -141,7 +141,7 @@ export function IngresosScreen({ user, onNavigate, onLogout }: IngresosScreenPro
               Dashboard
             </Button>
             <div className="flex items-center gap-3">
-              <DollarSign className="w-8 h-8 text-green-500" />
+              <DollarSign className="w-8 h-8 text-emerald-600" />
               <div>
                 <h1 className="text-3xl font-bold">Gestión de Ingresos</h1>
                 <p className="text-sm text-muted-foreground">
@@ -153,7 +153,7 @@ export function IngresosScreen({ user, onNavigate, onLogout }: IngresosScreenPro
 
           <Dialog open={showModal} onOpenChange={setShowModal}>
             <DialogTrigger asChild>
-              <Button size="lg" className="gap-2 bg-green-600 hover:bg-green-700">
+              <Button size="lg" className="gap-2">
                 <Plus className="w-5 h-5" />
                 Nuevo Ingreso
               </Button>
@@ -219,7 +219,7 @@ export function IngresosScreen({ user, onNavigate, onLogout }: IngresosScreenPro
                 <Button variant="outline" onClick={() => setShowModal(false)}>
                   Cancelar
                 </Button>
-                <Button onClick={handleSave} className="bg-green-600 hover:bg-green-700">
+                <Button onClick={handleSave}>
                   Guardar Ingreso
                 </Button>
               </div>
@@ -276,36 +276,48 @@ export function IngresosScreen({ user, onNavigate, onLogout }: IngresosScreenPro
 
         {/* Resumen */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <Card className="bg-gradient-to-br from-green-500 to-emerald-600 text-white">
+          <Card className="border-l-4 border-l-emerald-600">
             <CardHeader className="pb-2">
-              <CardDescription className="text-green-50">💵 Total Previsto</CardDescription>
+              <CardDescription className="text-emerald-600 flex items-center gap-2">
+                <span>💵</span>
+                <span>Total Previsto</span>
+              </CardDescription>
             </CardHeader>
             <CardContent>
-              <p className="text-3xl font-bold">Bs. {totalPrevisto.toLocaleString()}</p>
+              <p className="text-3xl font-bold text-gray-900">Bs. {totalPrevisto.toLocaleString()}</p>
             </CardContent>
           </Card>
-          <Card className="bg-gradient-to-br from-blue-500 to-cyan-600 text-white">
+          <Card className="border-l-4 border-l-blue-600">
             <CardHeader className="pb-2">
-              <CardDescription className="text-blue-50">💰 Total Cobrado</CardDescription>
+              <CardDescription className="text-blue-600 flex items-center gap-2">
+                <span>💰</span>
+                <span>Total Cobrado</span>
+              </CardDescription>
             </CardHeader>
             <CardContent>
-              <p className="text-3xl font-bold">Bs. {totalCobrado.toLocaleString()}</p>
+              <p className="text-3xl font-bold text-gray-900">Bs. {totalCobrado.toLocaleString()}</p>
             </CardContent>
           </Card>
-          <Card className="bg-gradient-to-br from-orange-500 to-red-600 text-white">
+          <Card className="border-l-4 border-l-orange-600">
             <CardHeader className="pb-2">
-              <CardDescription className="text-orange-50">⏳ Pendiente</CardDescription>
+              <CardDescription className="text-orange-600 flex items-center gap-2">
+                <span>⏳</span>
+                <span>Pendiente</span>
+              </CardDescription>
             </CardHeader>
             <CardContent>
-              <p className="text-3xl font-bold">Bs. {totalPendiente.toLocaleString()}</p>
+              <p className="text-3xl font-bold text-gray-900">Bs. {totalPendiente.toLocaleString()}</p>
             </CardContent>
           </Card>
-          <Card className="bg-gradient-to-br from-purple-500 to-pink-600 text-white">
+          <Card className="border-l-4 border-l-purple-600">
             <CardHeader className="pb-2">
-              <CardDescription className="text-purple-50">📊 % Cobrado</CardDescription>
+              <CardDescription className="text-purple-600 flex items-center gap-2">
+                <span>📊</span>
+                <span>% Cobrado</span>
+              </CardDescription>
             </CardHeader>
             <CardContent>
-              <p className="text-3xl font-bold">{porcentajeCobrado}%</p>
+              <p className="text-3xl font-bold text-gray-900">{porcentajeCobrado}%</p>
             </CardContent>
           </Card>
         </div>

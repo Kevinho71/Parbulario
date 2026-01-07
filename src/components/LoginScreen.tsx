@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { User, Lock } from 'lucide-react';
-import { Usuario } from '../App';
+import { type  Usuario } from '../App';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
@@ -37,6 +37,7 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
         id: 1,
         username: 'admin',
         nombre: 'Juan Pérez',
+        nombreCompleto: 'Juan Pérez',
         rol: 'Administrador'
       });
     } else {
@@ -116,7 +117,7 @@ export function LoginScreen({ onLogin }: LoginScreenProps) {
           transition={{ delay: 0.2 }}
         >
           <h1 className="text-white text-5xl mb-2" style={{ fontWeight: 900 }}>
-            🎨 CREACTIVA
+            🎨 CREATIVA
           </h1>
           <p className="text-white text-opacity-80">Sistema de Gestión Educativa</p>
         </motion.div>

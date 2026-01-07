@@ -1,16 +1,18 @@
 import React, { useState } from 'react';
-import { ArrowLeft, Briefcase, Plus, Search, Edit2, Trash2, Mail, Phone } from 'lucide-react';
+import { Briefcase, Mail, Phone } from 'lucide-react';
 import type { Usuario, Screen } from '../App';
 import { AppHeader } from './AppHeader';
-import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
 import { Label } from './ui/label';
 import { Badge } from './ui/badge';
 import { Avatar, AvatarFallback } from './ui/avatar';
 import { toast } from 'sonner';
+import { ScreenHeader } from './shared/ScreenHeader';
+import { SearchFilter } from './shared/SearchFilter';
+import { EntityDialog } from './shared/EntityDialog';
+import { ActionButtons } from './shared/ActionButtons';
 
 interface AdministrativosScreenProps {
   user: Usuario;
@@ -59,87 +61,51 @@ export function AdministrativosScreen({ user, onNavigate, onLogout }: Administra
 
       <div className="max-w-7xl mx-auto px-6 py-8 space-y-6">
         {/* Header */}
-        <div className="flex items-center justify-between flex-wrap gap-4">
-          <div className="space-y-1">
-            <Button
-              variant="ghost"
-              onClick={() => onNavigate('dashboard')}
-              className="mb-2"
+        <ScreenHeader
+          icon={<Briefcase className="w-8 h-8" />}
+          title="Gestión de Administrativos"
+          subtitle={`${filteredAdministrativos.length} empleados administrativos`}
+          iconColor="text-purple-600"
+          onBack={() => onNavigate('dashboard')}
+          action={
+            <EntityDialog
+              open={showModal}
+              onOpenChange={setShowModal}
+              title="Registrar Nuevo Administrativo"
+              description="Completa la información del personal administrativo"
+              entityName="Administrativo"
+              onSave={handleSave}
+              triggerLabel="Nuevo Administrativo"
+              triggerClassName="bg-purple-600 hover:bg-purple-700"
             >
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Dashboard
-            </Button>
-            <div className="flex items-center gap-3">
-              <Briefcase className="w-8 h-8 text-purple-600" />
-              <div>
-                <h1 className="text-3xl font-bold">Gestión de Administrativos</h1>
-                <p className="text-sm text-muted-foreground">
-                  {filteredAdministrativos.length} empleados administrativos
-                </p>
+              <div className="space-y-2">
+                <Label htmlFor="nombre">Nombre Completo *</Label>
+                <Input id="nombre" placeholder="Juan Carlos Pérez" />
               </div>
-            </div>
-          </div>
-
-          <Dialog open={showModal} onOpenChange={setShowModal}>
-            <DialogTrigger asChild>
-              <Button size="lg" className="gap-2 bg-purple-600 hover:bg-purple-700">
-                <Plus className="w-5 h-5" />
-                Nuevo Administrativo
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-2xl">
-              <DialogHeader>
-                <DialogTitle>Registrar Nuevo Administrativo</DialogTitle>
-                <DialogDescription>
-                  Completa la información del personal administrativo
-                </DialogDescription>
-              </DialogHeader>
-              <div className="grid gap-4 py-4">
+              <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="nombre">Nombre Completo *</Label>
-                  <Input id="nombre" placeholder="Juan Carlos Pérez" />
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="cargo">Cargo *</Label>
-                    <Input id="cargo" placeholder="Director" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="celular">Celular *</Label>
-                    <Input id="celular" placeholder="+591 71234567" />
-                  </div>
+                  <Label htmlFor="cargo">Cargo *</Label>
+                  <Input id="cargo" placeholder="Director" />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="email">Email *</Label>
-                  <Input id="email" type="email" placeholder="correo@creactiva.edu" />
+                  <Label htmlFor="celular">Celular *</Label>
+                  <Input id="celular" placeholder="+591 71234567" />
                 </div>
               </div>
-              <div className="flex justify-end gap-2">
-                <Button variant="outline" onClick={() => setShowModal(false)}>
-                  Cancelar
-                </Button>
-                <Button onClick={handleSave} className="bg-purple-600 hover:bg-purple-700">
-                  Guardar Administrativo
-                </Button>
+              <div className="space-y-2">
+                <Label htmlFor="email">Email *</Label>
+                <Input id="email" type="email" placeholder="correo@creactiva.edu" />
               </div>
-            </DialogContent>
-          </Dialog>
-        </div>
+            </EntityDialog>
+          }
+        />
 
         {/* Filtros */}
-        <Card>
-          <CardContent className="pt-6">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input
-                placeholder="Buscar por nombre o cargo..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-9"
-              />
-            </div>
-          </CardContent>
-        </Card>
+        <SearchFilter
+          placeholder="Buscar por nombre o cargo..."
+          searchValue={searchTerm}
+          onSearchChange={setSearchTerm}
+        />
 
         {/* Tabla de Administrativos */}
         <Card>
@@ -173,7 +139,7 @@ export function AdministrativosScreen({ user, onNavigate, onLogout }: Administra
                       <TableCell>
                         <div className="flex items-center gap-3">
                           <Avatar>
-                            <AvatarFallback className="bg-purple-600 text-white">
+                            <AvatarFallback className="bg-primary text-white">
                               {getInitials(admin.nombre)}
                             </AvatarFallback>
                           </Avatar>
@@ -203,14 +169,11 @@ export function AdministrativosScreen({ user, onNavigate, onLogout }: Administra
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right">
-                        <div className="flex justify-end gap-1">
-                          <Button variant="ghost" size="icon" title="Editar">
-                            <Edit2 className="w-4 h-4" />
-                          </Button>
-                          <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" title="Eliminar">
-                            <Trash2 className="w-4 h-4" />
-                          </Button>
-                        </div>
+                        <ActionButtons
+                          onEdit={() => {}}
+                          onDelete={() => {}}
+                          showView={false}
+                        />
                       </TableCell>
                     </TableRow>
                   ))

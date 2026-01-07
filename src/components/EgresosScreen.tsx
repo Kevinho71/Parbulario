@@ -91,7 +91,7 @@ export function EgresosScreen({ user, onNavigate, onLogout }: EgresosScreenProps
               Dashboard
             </Button>
             <div className="flex items-center gap-3">
-              <TrendingDown className="w-8 h-8 text-orange-500" />
+              <TrendingDown className="w-8 h-8 text-orange-600" />
               <div>
                 <h1 className="text-3xl font-bold">Gestión de Egresos</h1>
                 <p className="text-sm text-muted-foreground">
@@ -103,7 +103,7 @@ export function EgresosScreen({ user, onNavigate, onLogout }: EgresosScreenProps
 
           <Dialog open={showModal} onOpenChange={setShowModal}>
             <DialogTrigger asChild>
-              <Button size="lg" className="gap-2 bg-orange-600 hover:bg-orange-700">
+              <Button size="lg" className="gap-2">
                 <Plus className="w-5 h-5" />
                 Nuevo Egreso
               </Button>
@@ -155,7 +155,7 @@ export function EgresosScreen({ user, onNavigate, onLogout }: EgresosScreenProps
                 <Button variant="outline" onClick={() => setShowModal(false)}>
                   Cancelar
                 </Button>
-                <Button onClick={handleSave} className="bg-orange-600 hover:bg-orange-700">
+                <Button onClick={handleSave}>
                   Guardar Egreso
                 </Button>
               </div>
@@ -200,27 +200,36 @@ export function EgresosScreen({ user, onNavigate, onLogout }: EgresosScreenProps
         </Card>
 
         {/* Resumen */}
-        <Card className="bg-gradient-to-r from-orange-500 to-red-600 text-white">
+        <Card className="border-l-4 border-l-orange-600">
           <CardHeader>
-            <CardTitle className="text-white">RESUMEN DEL MES - MARZO 2026</CardTitle>
+            <CardTitle>RESUMEN DEL MES - MARZO 2026</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <div>
-                <p className="text-sm opacity-80">💵 Total Previsto</p>
-                <p className="text-2xl font-bold">Bs. {totalPrevisto.toLocaleString()}</p>
+                <p className="text-sm text-muted-foreground flex items-center gap-1">
+                  <span>💵</span>
+                  <span>Total Previsto</span>
+                </p>
+                <p className="text-2xl font-bold text-gray-900">Bs. {totalPrevisto.toLocaleString()}</p>
               </div>
               <div>
-                <p className="text-sm opacity-80">💸 Total Gastado</p>
-                <p className="text-2xl font-bold">Bs. {totalGastado.toLocaleString()}</p>
+                <p className="text-sm text-muted-foreground flex items-center gap-1">
+                  <span>💸</span>
+                  <span>Total Gastado</span>
+                </p>
+                <p className="text-2xl font-bold text-gray-900">Bs. {totalGastado.toLocaleString()}</p>
               </div>
               <div>
-                <p className="text-sm opacity-80">📊 Diferencia</p>
-                <p className="text-2xl font-bold">Bs. {totalDiferencia.toLocaleString()}</p>
+                <p className="text-sm text-muted-foreground flex items-center gap-1">
+                  <span>📊</span>
+                  <span>Diferencia</span>
+                </p>
+                <p className="text-2xl font-bold text-gray-900">Bs. {totalDiferencia.toLocaleString()}</p>
               </div>
               <div>
-                <p className="text-sm opacity-80">% Ejecutado</p>
-                <p className="text-2xl font-bold">{porcentajeEjecutado}%</p>
+                <p className="text-sm text-muted-foreground">% Ejecutado</p>
+                <p className="text-2xl font-bold text-gray-900">{porcentajeEjecutado}%</p>
               </div>
             </div>
           </CardContent>

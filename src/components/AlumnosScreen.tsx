@@ -1,12 +1,15 @@
 import React, { useState } from 'react';
-import { ArrowLeft, GraduationCap, Plus, Search, Eye, Edit2, Trash2 } from 'lucide-react';
-import { Usuario, Screen } from '../App';
+import { GraduationCap } from 'lucide-react';
+import type { Usuario, Screen } from '../App';
 import { AppHeader } from './AppHeader';
-import { Button } from './ui/button';
+import { ScreenHeader } from './shared/ScreenHeader';
+import { SearchFilter } from './shared/SearchFilter';
+import type { FilterOption } from './shared/SearchFilter';
+import { EntityDialog } from './shared/EntityDialog';
+import { ActionButtons } from './shared/ActionButtons';
 import { Input } from './ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
 import { Label } from './ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Badge } from './ui/badge';
@@ -36,6 +39,14 @@ export function AlumnosScreen({ user, onNavigate, onLogout }: AlumnosScreenProps
   const [showModal, setShowModal] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterSala, setFilterSala] = useState('todas');
+
+  const salaOptions: FilterOption[] = [
+    { value: 'todas', label: 'Todas las salas' },
+    { value: 'Preescolar', label: 'Preescolar' },
+    { value: 'Sala 3 años', label: 'Sala 3 años' },
+    { value: 'Sala 4 años', label: 'Sala 4 años' },
+    { value: 'Sala 5 años', label: 'Sala 5 años' }
+  ];
 
   // Datos mock
   const alumnos: Alumno[] = [
@@ -121,44 +132,23 @@ export function AlumnosScreen({ user, onNavigate, onLogout }: AlumnosScreenProps
       <AppHeader user={user} onLogout={onLogout} />
 
       <div className="max-w-7xl mx-auto px-6 py-8 space-y-6">
-        {/* Header */}
-        <div className="flex items-center justify-between flex-wrap gap-4">
-          <div className="space-y-1">
-            <Button
-              variant="ghost"
-              onClick={() => onNavigate('dashboard')}
-              className="mb-2"
+        <ScreenHeader
+          icon={<GraduationCap className="w-8 h-8" />}
+          title="Gestión de Alumnos"
+          subtitle={`${filteredAlumnos.length} alumnos registrados`}
+          iconColor="text-primary"
+          onBack={() => onNavigate('dashboard')}
+          action={
+            <EntityDialog
+              open={showModal}
+              onOpenChange={setShowModal}
+              title="Registrar Nuevo Alumno"
+              description="Completa la información del estudiante"
+              entityName="Alumno"
+              onSave={() => {}}
+              maxWidth="max-w-2xl"
             >
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Dashboard
-            </Button>
-            <div className="flex items-center gap-3">
-              <GraduationCap className="w-8 h-8 text-primary" />
-              <div>
-                <h1 className="text-3xl font-bold">Gestión de Alumnos</h1>
-                <p className="text-sm text-muted-foreground">
-                  {filteredAlumnos.length} alumnos registrados
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <Dialog open={showModal} onOpenChange={setShowModal}>
-            <DialogTrigger asChild>
-              <Button size="lg" className="gap-2">
-                <Plus className="w-5 h-5" />
-                Nuevo Alumno
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-              <DialogHeader>
-                <DialogTitle>Registrar Nuevo Alumno</DialogTitle>
-                <DialogDescription>
-                  Completa la información del estudiante
-                </DialogDescription>
-              </DialogHeader>
-              <div className="grid gap-4 py-4">
-                <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="primerNombre">Primer Nombre *</Label>
                     <Input id="primerNombre" placeholder="Juan" />
@@ -210,49 +200,19 @@ export function AlumnosScreen({ user, onNavigate, onLogout }: AlumnosScreenProps
                   <Label htmlFor="celular">Celular de Contacto *</Label>
                   <Input id="celular" placeholder="+591 71234567" />
                 </div>
-              </div>
-              <div className="flex justify-end gap-2">
-                <Button variant="outline" onClick={() => setShowModal(false)}>
-                  Cancelar
-                </Button>
-                <Button onClick={() => setShowModal(false)}>
-                  Guardar Alumno
-                </Button>
-              </div>
-            </DialogContent>
-          </Dialog>
-        </div>
+            </EntityDialog>
+          }
+        />
 
-        {/* Filtros */}
-        <Card>
-          <CardContent className="pt-6">
-            <div className="flex flex-col md:flex-row gap-4">
-              <div className="flex-1">
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                  <Input
-                    placeholder="Buscar por nombre o código..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-9"
-                  />
-                </div>
-              </div>
-              <Select value={filterSala} onValueChange={setFilterSala}>
-                <SelectTrigger className="w-full md:w-48">
-                  <SelectValue placeholder="Filtrar por sala" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="todas">Todas las salas</SelectItem>
-                  <SelectItem value="Preescolar">Preescolar</SelectItem>
-                  <SelectItem value="Sala 3 años">Sala 3 años</SelectItem>
-                  <SelectItem value="Sala 4 años">Sala 4 años</SelectItem>
-                  <SelectItem value="Sala 5 años">Sala 5 años</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </CardContent>
-        </Card>
+        <SearchFilter
+          placeholder="Buscar por nombre o código..."
+          searchValue={searchTerm}
+          onSearchChange={setSearchTerm}
+          filterValue={filterSala}
+          onFilterChange={setFilterSala}
+          filterOptions={salaOptions}
+          filterPlaceholder="Filtrar por sala"
+        />
 
         {/* Tabla de Alumnos */}
         <Card>
@@ -302,17 +262,11 @@ export function AlumnosScreen({ user, onNavigate, onLogout }: AlumnosScreenProps
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right">
-                        <div className="flex justify-end gap-1">
-                          <Button variant="ghost" size="icon" title="Ver detalles">
-                            <Eye className="w-4 h-4" />
-                          </Button>
-                          <Button variant="ghost" size="icon" title="Editar">
-                            <Edit2 className="w-4 h-4" />
-                          </Button>
-                          <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" title="Eliminar">
-                            <Trash2 className="w-4 h-4" />
-                          </Button>
-                        </div>
+                        <ActionButtons
+                          onView={() => {}}
+                          onEdit={() => {}}
+                          onDelete={() => {}}
+                        />
                       </TableCell>
                     </TableRow>
                   ))

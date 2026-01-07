@@ -10,18 +10,13 @@ import {
   TrendingDown,
   BarChart3,
   Building2,
-  Settings,
-  Bell,
-  ChevronDown,
-  LogOut
+  Settings
 } from 'lucide-react';
 import {type Usuario } from '../App';
 import { type Screen } from '../App';
+import { AppHeader } from './AppHeader';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 import { Badge } from './ui/badge';
-import { Button } from './ui/button';
-import { Avatar, AvatarFallback } from './ui/avatar';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from './ui/dropdown-menu';
 
 interface DashboardProps {
   user: Usuario;
@@ -135,56 +130,7 @@ export function Dashboard({ user, onNavigate, onLogout }: DashboardProps) {
 
   return (
     <div className="min-h-screen bg-[#FAFAFA]">
-      {/* Header */}
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm">
-        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <span className="text-3xl">🎨</span>
-            <span className="text-xl" style={{ fontWeight: 900, color: '#2D3E82' }}>
-              Creactiva
-            </span>
-          </div>
-
-          <div className="flex items-center space-x-4">
-            {/* Notificaciones */}
-            <Button variant="ghost" size="icon" className="relative">
-              <Bell className="w-5 h-5" />
-              <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
-            </Button>
-
-            {/* Usuario con Dropdown */}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="gap-2">
-                  <Avatar className="w-8 h-8">
-                    <AvatarFallback className="bg-gradient-to-br from-[#2D3E82] to-[#8B5CF6] text-white">
-                      {user.nombre.split(' ').map(n => n[0]).join('')}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="text-left hidden md:block">
-                    <div className="text-sm font-semibold">{user.nombre}</div>
-                    <div className="text-xs text-muted-foreground">{user.rol}</div>
-                  </div>
-                  <ChevronDown className="w-4 h-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56">
-                <DropdownMenuLabel>Mi Cuenta</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => onNavigate('configuracion')}>
-                  <Settings className="w-4 h-4 mr-2" />
-                  Configuración
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={onLogout} className="text-red-600">
-                  <LogOut className="w-4 h-4 mr-2" />
-                  Cerrar sesión
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-        </div>
-      </header>
+      <AppHeader user={user} onLogout={onLogout} />
 
       {/* Hero Section */}
       <div className="bg-gradient-to-r from-[#2D3E82] to-[#8B5CF6] text-white">
@@ -229,7 +175,7 @@ export function Dashboard({ user, onNavigate, onLogout }: DashboardProps) {
             <Card className="bg-white/10 backdrop-blur-lg border-white/20 text-white">
               <CardContent className="p-6">
                 <div className="text-3xl font-bold">+2,150</div>
-                <Badge variant="outline" className="bg-green-500/20 border-green-300 text-white mt-2">
+                <Badge variant="outline" className="bg-emerald-500/20 border-emerald-400 text-emerald-700 mt-2">
                   Saldo (Bs.)
                 </Badge>
               </CardContent>

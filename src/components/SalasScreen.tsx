@@ -1,16 +1,17 @@
 import React, { useState } from 'react';
-import { ArrowLeft, Building2, Plus, Users } from 'lucide-react';
+import { Building2, Users } from 'lucide-react';
 import type { Usuario, Screen } from '../App';
 import { AppHeader } from './AppHeader';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
 import { Label } from './ui/label';
 import { Badge } from './ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Progress } from './ui/progress';
 import { toast } from 'sonner';
+import { ScreenHeader } from './shared/ScreenHeader';
+import { EntityDialog } from './shared/EntityDialog';
 
 interface SalasScreenProps {
   user: Usuario;
@@ -56,88 +57,58 @@ export function SalasScreen({ user, onNavigate, onLogout }: SalasScreenProps) {
       <AppHeader user={user} onLogout={onLogout} />
 
       <div className="max-w-7xl mx-auto px-6 py-8 space-y-6">
-        {/* Header */}
-        <div className="flex items-center justify-between flex-wrap gap-4">
-          <div className="space-y-1">
-            <Button
-              variant="ghost"
-              onClick={() => onNavigate('dashboard')}
-              className="mb-2"
+        <ScreenHeader
+          icon={<Building2 className="w-8 h-8" />}
+          title="Gestión de Salas"
+          subtitle={`${salas.length} salas activas`}
+          iconColor="text-blue-600"
+          onBack={() => onNavigate('dashboard')}
+          action={
+            <EntityDialog
+              open={showModal}
+              onOpenChange={setShowModal}
+              title="Registrar Nueva Sala"
+              description="Completa la información de la sala"
+              entityName="Sala"
+              onSave={handleSave}
+              triggerLabel="Nueva Sala"
             >
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Dashboard
-            </Button>
-            <div className="flex items-center gap-3">
-              <Building2 className="w-8 h-8 text-blue-600" />
-              <div>
-                <h1 className="text-3xl font-bold">Gestión de Salas</h1>
-                <p className="text-sm text-muted-foreground">
-                  {salas.length} salas activas
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <Dialog open={showModal} onOpenChange={setShowModal}>
-            <DialogTrigger asChild>
-              <Button size="lg" className="gap-2 bg-blue-600 hover:bg-blue-700">
-                <Plus className="w-5 h-5" />
-                Nueva Sala
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-2xl">
-              <DialogHeader>
-                <DialogTitle>Registrar Nueva Sala</DialogTitle>
-                <DialogDescription>
-                  Completa la información de la sala
-                </DialogDescription>
-              </DialogHeader>
-              <div className="grid gap-4 py-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="nombreSala">Nombre de la Sala *</Label>
-                    <Input id="nombreSala" placeholder="Sala 6 años" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="edad">Edad *</Label>
-                    <Input id="edad" placeholder="6 años" />
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="turno">Turno *</Label>
-                    <Select>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Seleccionar" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="manana">Mañana</SelectItem>
-                        <SelectItem value="tarde">Tarde</SelectItem>
-                        <SelectItem value="completo">Completo</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="capacidad">Capacidad Máxima *</Label>
-                    <Input id="capacidad" type="number" placeholder="15" />
-                  </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="nombreSala">Nombre de la Sala *</Label>
+                  <Input id="nombreSala" placeholder="Sala 6 años" />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="profesores">Profesores Asignados</Label>
-                  <Input id="profesores" placeholder="Nombres separados por comas" />
+                  <Label htmlFor="edad">Edad *</Label>
+                  <Input id="edad" placeholder="6 años" />
                 </div>
               </div>
-              <div className="flex justify-end gap-2">
-                <Button variant="outline" onClick={() => setShowModal(false)}>
-                  Cancelar
-                </Button>
-                <Button onClick={handleSave} className="bg-blue-600 hover:bg-blue-700">
-                  Guardar Sala
-                </Button>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="turno">Turno *</Label>
+                  <Select>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Seleccionar" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="manana">Mañana</SelectItem>
+                      <SelectItem value="tarde">Tarde</SelectItem>
+                      <SelectItem value="completo">Completo</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="capacidad">Capacidad Máxima *</Label>
+                  <Input id="capacidad" type="number" placeholder="15" />
+                </div>
               </div>
-            </DialogContent>
-          </Dialog>
-        </div>
+              <div className="space-y-2">
+                <Label htmlFor="profesores">Profesores Asignados</Label>
+                <Input id="profesores" placeholder="Nombres separados por comas" />
+              </div>
+            </EntityDialog>
+          }
+        />
 
         {/* Grid de Cards de Salas */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -146,10 +117,10 @@ export function SalasScreen({ user, onNavigate, onLogout }: SalasScreenProps) {
             const porcentajeOcupacion = (sala.ocupados / sala.capacidad) * 100;
 
             return (
-              <Card key={sala.id} className="hover:shadow-lg transition-shadow border-2 hover:border-blue-500">
+              <Card key={sala.id} className="hover:shadow-lg transition-shadow border-2 hover:border-primary">
                 <CardHeader className="text-center pb-4">
                   <div className="flex justify-center mb-3">
-                    <div className="w-16 h-16 bg-gradient-to-br from-blue-600 to-blue-800 rounded-2xl flex items-center justify-center text-3xl">
+                    <div className="w-16 h-16 bg-gradient-to-br from-primary to-primary/80 rounded-2xl flex items-center justify-center text-3xl">
                       🏫
                     </div>
                   </div>
